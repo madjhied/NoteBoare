@@ -1,4 +1,4 @@
-name: Build APK NoteBoard
+name: Build APK PantauAman
 
 on:
   push:
@@ -44,7 +44,14 @@ jobs:
 
       - name: Siapkan file APK
         if: steps.src.outputs.dir != ''
-        run: cp "${{ steps.src.outputs.dir }}/app/build/outputs/apk/debug/app-debug.apk" NoteBoard.apk
+        run: cp "${{ steps.src.outputs.dir }}/app/build/outputs/apk/debug/app-debug.apk" PantauAman.apk
+
+      - name: Unggah artifact
+        if: steps.src.outputs.dir != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: PantauAman-apk
+          path: PantauAman.apk
 
       - name: Terbitkan ke Releases
         if: steps.src.outputs.dir != ''
@@ -52,6 +59,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete terbaru -y --cleanup-tag || true
-          gh release create terbaru NoteBoard.apk \
-            --title "NoteBoard (build ${{ github.run_number }})" \
-            --notes "Unduh NoteBoard.apk lalu pasang di HP Android."
+          gh release create terbaru PantauAman.apk \
+            --title "PantauAman (build ${{ github.run_number }})" \
+            --notes "Unduh PantauAman.apk lalu pasang di HP Android. Pemantauan transparan & berbasis persetujuan."
