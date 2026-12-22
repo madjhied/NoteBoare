@@ -2,6 +2,9 @@ name: Build APK NoteBoard
 
 on:
   push:
+    paths-ignore:   # aplikasi lain di repo ini punya workflow sendiri
+      - "aplikasi-slip/**"
+      - ".github/workflows/cetak-slip.yml"
   workflow_dispatch:
 
 permissions:
