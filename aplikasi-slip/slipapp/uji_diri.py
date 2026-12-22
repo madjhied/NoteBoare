@@ -1,6 +1,8 @@
 """Pemeriksaan otomatis hasil .exe di Windows: CetakSlip.exe --uji-diri <folder>"""
 import os
+import re
 import sys
+import time
 import traceback
 
 
@@ -55,6 +57,12 @@ def jalankan(folder):
                 p.setOutputFileName(keluar)
                 catatan.append(f"{nama}: ukuran ditolak={tolak} dpi={p.logicalDpiX()}x{p.logicalDpiY()}")
                 cetak.cetak(p, s, teks)
+                for _ in range(20):          # driver menulis berkas di latar belakang
+                    if os.path.exists(keluar) and os.path.getsize(keluar):
+                        break
+                    time.sleep(.5)
+                with open(keluar, "rb") as f:
+                    catatan.append(f"kertas driver: {re.findall(rb'/MediaBox *.[^]]*.', f.read())} (harap 567 x 255)")
         j.kunci()
         catatan.append("LULUS")
     except Exception:

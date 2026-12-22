@@ -35,7 +35,7 @@ jobs:
         run: |
           $p = Start-Process dist/CetakSlip/CetakSlip.exe -ArgumentList "--uji-diri", "$PWD/hasil-uji" -PassThru
           if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "exe tidak selesai" }
-          Get-Content hasil-uji/laporan.txt -Encoding utf8
+          Get-Content hasil-uji/laporan.txt -Encoding utf8 | ForEach-Object { "::notice title=Uji exe::$_" }
           if ($p.ExitCode -ne 0) { throw "uji diri gagal" }
       - uses: actions/upload-artifact@v4
         if: always()
