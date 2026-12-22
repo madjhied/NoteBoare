@@ -1,0 +1,51 @@
+name: Build Cetak Slip (Windows)
+
+on:
+  push:
+    paths:
+      - "aplikasi-slip/**"
+      - ".github/workflows/cetak-slip.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: aplikasi-slip
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt pytest pyinstaller
+      - name: Uji
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -q
+      - name: Buat exe
+        run: |
+          pyinstaller --noconfirm --windowed --name CetakSlip --icon slipapp/aset/ikon.ico --add-data "slipapp/aset;slipapp/aset" main.py
+          Copy-Item BACA-SAYA.txt dist/CetakSlip/
+      - name: Jalankan exe di Windows
+        run: |
+          $p = Start-Process dist/CetakSlip/CetakSlip.exe -ArgumentList "--uji-diri", "$PWD/hasil-uji" -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "exe tidak selesai" }
+          Get-Content hasil-uji/laporan.txt -Encoding utf8
+          if ($p.ExitCode -ne 0) { throw "uji diri gagal" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hasil-uji
+          path: |
+            aplikasi-slip/hasil-uji/*.png
+            aplikasi-slip/hasil-uji/*.pdf
+            aplikasi-slip/hasil-uji/*.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CetakSlip-Windows
+          path: aplikasi-slip/dist
