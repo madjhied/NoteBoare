@@ -49,3 +49,29 @@ jobs:
         with:
           name: CetakSlip-Windows
           path: aplikasi-slip/dist
+
+  # Terbit sekali per nomor di aplikasi-slip/VERSI; rilis yang sudah ada tidak ditimpa.
+  rilis:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: CetakSlip-Windows
+          path: unduhan
+      - name: Terbitkan rilis Cetak Slip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="cetak-slip-v$(tr -d '[:space:]' < aplikasi-slip/VERSI)"
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG sudah ada"; exit 0; fi
+          test -f unduhan/CetakSlip/CetakSlip.exe
+          (cd unduhan && zip -qr ../CetakSlip-Windows.zip CetakSlip)
+          gh release create "$TAG" CetakSlip-Windows.zip --target "$GITHUB_SHA" --latest=false \
+            --title "Cetak Slip ${TAG#cetak-slip-v} untuk Windows" \
+            --notes "Unduh CetakSlip-Windows.zip, ekstrak, lalu buka CetakSlip.exe. Tidak perlu instalasi. Petunjuk ada di BACA-SAYA.txt. Belum diuji di printer Epson PLQ-30 asli, jadi mulai dengan Cetak Uji."
+          echo "::notice title=Rilis::$TAG sha256 $(sha256sum CetakSlip-Windows.zip | cut -d' ' -f1)"
